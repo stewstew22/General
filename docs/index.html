@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Juntos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://*.supabase.co https://geocoding-api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<!-- No web manifest on purpose: iOS then saves the full link, code included, to the Home Screen icon. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Juntos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141a52">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<div id="sky" aria-hidden="true"><img src="art/stars.svg" alt=""><i></i></div>
+
+<main data-view="start">
+  <header class="bar">
+    <h1 id="names">Juntos</h1>
+    <button id="open-settings" type="button" aria-label="Settings" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+    </button>
+  </header>
+  <p id="banner" role="status" hidden></p>
+
+  <section id="start" class="panel" hidden>
+    <form id="join">
+      <h2>Open your space</h2>
+      <label for="join-code">Your link or code</label>
+      <input id="join-code" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <p class="error" role="alert"></p>
+      <button>Open</button>
+    </form>
+    <details>
+      <summary>Set up for the first time</summary>
+      <form id="setup">
+        <p>Run the database script first. The steps are in the project README.</p>
+        <label for="setup-url">Supabase project URL</label>
+        <input id="setup-url" placeholder="https://abcdefgh.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <label for="setup-key">Publishable key</label>
+        <input id="setup-key" placeholder="sb_publishable_…" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <label for="setup-name">Your name</label>
+        <input id="setup-name" maxlength="40" autocomplete="given-name" required>
+        <label for="setup-home">You are from</label>
+        <select id="setup-home" required>
+          <option value="">Choose one</option><option value="PE">Peru</option><option value="US">USA</option>
+        </select>
+        <label for="setup-their-name">Their name</label>
+        <input id="setup-their-name" maxlength="40" autocomplete="off" required>
+        <label for="setup-start">Together since</label>
+        <input id="setup-start" type="date" required>
+        <p class="error" role="alert"></p>
+        <button>Create our space</button>
+      </form>
+    </details>
+  </section>
+
+  <section id="switch" class="panel" hidden>
+    <h2>This is a different link</h2>
+    <p>This phone already has a link saved. Which one do you want to use?</p>
+    <div class="row">
+      <button id="switch-new" type="button">Use this link</button>
+      <button id="switch-keep" class="quiet" type="button">Keep the saved one</button>
+    </div>
+  </section>
+
+  <section id="home" hidden>
+    <p id="moon"><b id="days"></b><span id="days-label"></span><small id="days-more"></small></p>
+    <button id="visit" type="button"><img src="art/plane.svg" alt="" width="58" height="36"><span id="visit-text"></span></button>
+
+    <div id="line">
+      <img id="lights" src="art/lights.svg" alt="">
+      <article id="card" data-view="idle">
+        <div class="show-idle">
+          <p id="status" aria-live="polite"></p>
+          <button id="add-place" class="small" type="button" hidden>Add my city</button>
+          <button id="take-back" class="small" type="button" hidden></button>
+        </div>
+        <div class="show-ink show-read">
+          <p id="from"></p>
+          <div id="note"><p id="words"></p><canvas id="ink"></canvas></div>
+          <p id="hint" class="show-ink">Swipe to reveal</p>
+          <button id="reveal" class="only-focus" type="button">Reveal the note</button>
+        </div>
+        <form id="write" class="show-write">
+          <label for="draft" id="draft-label"></label>
+          <textarea id="draft" maxlength="240" rows="4" required></textarea>
+          <p id="room"></p>
+        </form>
+        <p id="card-error" class="error" role="alert"></p>
+      </article>
+    </div>
+  </section>
+
+  <div id="land"></div>
+
+  <footer id="actions" data-view="idle" hidden>
+    <button id="send-heart" class="love show-idle show-ink" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.5 2 12 2 8.2A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 10 2.2C22 12 19 15.5 12 21Z"/></svg>
+      <span id="heart-label"></span>
+    </button>
+    <button id="open-write" class="show-idle show-ink" type="button">Write a love note</button>
+    <button id="let-go" class="show-read" type="button">Let it go</button>
+    <button id="write-back" class="love show-read" type="button">Write back</button>
+    <button id="cancel-write" class="show-write" type="button">Not now</button>
+    <button id="send" class="love show-write" type="submit" form="write">Send</button>
+  </footer>
+</main>
+
+<dialog id="invite" aria-labelledby="invite-title">
+  <h2 id="invite-title"></h2>
+  <p>Anyone with this link can read your love notes and write as them, so send it privately. It is shown only once.</p>
+  <textarea id="invite-link" rows="4" readonly></textarea>
+  <div class="row">
+    <button id="invite-share" type="button">Share</button>
+    <button id="invite-copy" class="quiet" type="button">Copy link</button>
+    <button id="invite-done" class="quiet" type="button">Done</button>
+  </div>
+</dialog>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="bar">
+    <h2 id="settings-title">Settings</h2>
+    <button id="close-settings" class="quiet" type="button">Close</button>
+  </div>
+
+  <section>
+    <h3>Where you are</h3>
+    <p id="place-now"></p>
+    <label for="city">Find a city</label>
+    <input id="city" type="search" autocomplete="off" placeholder="Start typing a city">
+    <ul id="cities"></ul>
+    <button id="share-place" class="quiet" type="button">Share my current location</button>
+    <p class="hint">Sent once, rounded to about 1 km. It does not keep tracking you.</p>
+    <p id="place-error" class="error" role="alert"></p>
+  </section>
+
+  <form id="details">
+    <h3>The two of you</h3>
+    <label for="set-name">Your name</label>
+    <input id="set-name" maxlength="40" required>
+    <label for="set-home">You are from</label>
+    <select id="set-home"><option value="PE">Peru</option><option value="US">USA</option></select>
+    <label for="set-start">Together since</label>
+    <input id="set-start" type="date" required>
+    <label for="set-visit">Next visit</label>
+    <input id="set-visit" type="date">
+    <label for="set-visit-note">Where you will meet</label>
+    <input id="set-visit-note" maxlength="80">
+    <label for="set-units">Show distance in</label>
+    <select id="set-units"><option value="miles">Miles</option><option value="km">Kilometres</option></select>
+    <p class="error" role="alert"></p>
+    <button>Save</button>
+  </form>
+
+  <section>
+    <h3>Your widget</h3>
+    <ol class="steps">
+      <li>Install the free app Scriptable from the App Store.</li>
+      <li>Copy your widget script here.<br><button id="copy-widget" type="button" disabled>Copy widget script</button></li>
+      <li>In Scriptable, tap +, paste, and name it Juntos. Tap Done.</li>
+      <li>On your Home Screen, add a Scriptable widget. Hold it, tap Edit Widget, and choose Juntos as the script.</li>
+    </ol>
+    <p class="hint">The script contains your private code, so do not share it.</p>
+  </section>
+
+  <section>
+    <h3>Links</h3>
+    <button id="copy-mine" class="quiet" type="button">Copy my own link</button>
+    <button id="new-link" class="quiet" type="button"></button>
+    <p class="hint" id="new-link-hint"></p>
+    <p id="link-error" class="error" role="alert"></p>
+  </section>
+</dialog>
+
+</body>
+</html>
