@@ -1,4 +1,4 @@
-// The landscape: two cats, a llama, and the line between them.
+// What moves on top of the painting: names, distance, and hearts on the string.
 import { ago, distanceBetween, THINKING } from "./core.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -6,19 +6,12 @@ const HEART = "M0 9C-9 2.5-11-1.5-11-5A5.6 5.6 0 0 1 0-6.5 5.6 5.6 0 0 1 11-5C11
 const BUBBLE_HOURS = 12;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Where each cat's name and speech bubble go, in the drawing's own units.
-const SPOTS = { US: { x: 464, tag: 208, bubble: 2 }, PE: { x: 686, tag: 226, bubble: 30 } };
-const MIDDLE = { x: 575, y: 176 };
+// Where each name and speech bubble go. The painting is 854 units wide.
+const SPOTS = { US: { x: 460, tag: 214, bubble: -14 }, PE: { x: 690, tag: 232, bubble: 14 } };
+const MIDDLE = { x: 577, y: 184 };
 
-const ready = Promise.all([fetch("art/scene.svg").then((r) => r.text()), document.fonts.load("600 16px Fredoka")]).then(([text]) => {
-  const svg = document.importNode(new DOMParser().parseFromString(text, "image/svg+xml").documentElement, true);
-  svg.removeAttribute("width");
-  svg.removeAttribute("height");
-  svg.setAttribute("aria-hidden", "true");
-  document.getElementById("land").append(svg);
-  return svg;
-});
-let signs = null;
+const svg = document.querySelector("#land svg");
+const signs = document.getElementById("signs");
 
 function add(parent, tag, attributes, text) {
   const node = document.createElementNS(SVG, tag);
@@ -35,20 +28,19 @@ function sign(className, x, y, lines, least = 0) {
   let bottom = 0;
   let widest = least;
   for (const [kind, words] of lines) {
-    const size = kind === "small" ? 11.5 : className === "miles" ? 17 : 14;
+    const size = kind === "small" ? 16.5 : className === "miles" ? 22 : 19;
     bottom += size * 1.18;
     const line = add(group, "text", { class: kind, y: bottom, "font-size": size }, words);
     widest = Math.max(widest, line.getComputedTextLength());
   }
-  const width = Math.min(widest + 22, 170);
-  for (const [name, value] of Object.entries({ x: -width / 2, y: -3, width, height: bottom + 11, rx: 12 })) plate.setAttribute(name, value);
+  const width = widest + 26;
+  for (const [name, value] of Object.entries({ x: -width / 2, y: -3, width, height: bottom + 13, rx: 15 })) plate.setAttribute(name, value);
   return group;
 }
 
 export async function drawScene(state) {
-  const svg = await ready;
-  signs?.remove();
-  signs = add(svg, "g", {});
+  await document.fonts.load("600 16px Fredoka"); // Signs are as wide as their words.
+  signs.replaceChildren();
   if (!state) return;
   const { me, them } = state;
   for (const person of [me, them]) {
@@ -62,24 +54,20 @@ export async function drawScene(state) {
   if (them.heart_at && Date.now() - them.heart_at < BUBBLE_HOURS * 3600000) {
     const { x, bubble } = SPOTS[them.home];
     const group = sign("bubble", x, bubble, [["name", `♥\uFE0E ${THINKING[them.home]}`], ["small", ago(them.heart_at, Date.now())]]);
-    add(group, "path", { d: "M-7 40 0 50 7 40Z" });
+    add(group, "path", { d: "M-9 50 0 63 9 50Z" });
   }
 }
 
-function hop(svg, home) {
-  const cat = svg.querySelector(home === "US" ? ".us" : ".pe");
-  cat.classList.remove("hop");
-  cat.getBoundingClientRect(); // Lets the same animation start again.
-  cat.classList.add("hop");
+// Where a cat is on the screen right now.
+export function catAt(home) {
+  const { x, y } = new DOMPoint(SPOTS[home].x, 120).matrixTransform(svg.getScreenCTM());
+  return { x, y };
 }
 
-// Sends a heart along the line from one country to the other.
-export async function flyHeart(from) {
-  const svg = await ready;
-  const to = from === "US" ? "PE" : "US";
+// Sends a heart along the string from one country to the other.
+export function flyHeart(from) {
   if (calm.matches) return;
-  hop(svg, from);
-  const line = svg.getElementById("string");
+  const line = document.getElementById("string");
   const length = line.getTotalLength();
   const heart = add(svg, "path", { class: "flying", d: HEART });
   const started = performance.now();
@@ -89,18 +77,11 @@ export async function flyHeart(from) {
     const { x, y } = line.getPointAtLength(length * (from === "US" ? eased : 1 - eased));
     heart.setAttribute("transform", `translate(${x} ${y - 6 - Math.sin(Math.PI * t) * 26}) rotate(${Math.sin(t * 14) * 14}) scale(${0.8 + Math.sin(Math.PI * t) * 1.1})`);
     if (t < 1) return requestAnimationFrame(step);
-    const box = heart.getBoundingClientRect();
     heart.remove();
-    hop(svg, to);
-    burst(box.x + box.width / 2, box.y);
+    const there = catAt(from === "US" ? "PE" : "US");
+    burst(there.x, there.y);
   };
   requestAnimationFrame(step);
-}
-
-export async function catAt(home) {
-  const svg = await ready;
-  const box = svg.querySelector(home === "US" ? ".us" : ".pe").getBoundingClientRect();
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2, arrive: () => { hop(svg, home); burst(box.x + box.width / 2, box.y + 20); } };
 }
 
 // A puff of little hearts.

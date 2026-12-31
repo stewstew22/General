@@ -32,7 +32,7 @@ test("home screen sizes show days, distance and countdown", async () => {
     assert.ok(widget.texts.includes("1,204"), family);
     assert.ok(widget.texts.some((t) => /^[45],\d{3} mi(les)?$/.test(t)), family);
     assert.ok(widget.texts.includes("42 days until Lisbon"), family);
-    assert.equal(widget.backgroundImage, `${site}art/widget-${family}.png`);
+    assert.equal(widget.backgroundImage, `${site}art/widget-${family}.jpg`);
     assert.equal(widget.url, `${site}#${code}`);
   }
 });

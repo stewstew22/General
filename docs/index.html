@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juntos">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#141a52">
+<meta name="theme-color" content="#0f1434">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
@@ -99,7 +99,15 @@
     </div>
   </section>
 
-  <div id="land"></div>
+  <div id="land">
+    <svg viewBox="265 0 580 328" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <linearGradient id="fade" x2="0" y2="1"><stop offset=".02" stop-color="#000"/><stop offset=".3" stop-color="#fff"/></linearGradient>
+      <mask id="soft"><rect x="155" y="-35" width="854" height="366" fill="url(#fade)"/></mask>
+      <image href="art/scene.jpg" x="155" y="-35" width="854" height="363.5" preserveAspectRatio="none" mask="url(#soft)"/>
+      <path id="string" fill="none" d="M503.0 143.4Q572 204 651.8 161.4"/>
+      <g id="signs"></g>
+    </svg>
+  </div>
 
   <footer id="actions" data-view="idle" hidden>
     <button id="send-heart" class="love show-idle show-ink" type="button">

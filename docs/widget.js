@@ -6,13 +6,14 @@
 /* CORE */
 const access = decodeCode(CODE);
 
-const NIGHT = new Color("#141a52");
+const NIGHT = new Color("#1b2449");
 const CREAM = new Color("#fffaf0");
 const MOON = new Color("#fff0c9");
 const INK = new Color("#2b1b45");
 const LOVE = new Color("#d6334e");
 const GOLD = new Color("#ffd75e");
 const WHITE = new Color("#ffffff");
+const DUSK = new Color("#1c1436", 0.78);
 
 // Widgets are a little smaller on smaller iPhones, so everything is scaled.
 const K = (() => {
@@ -50,10 +51,10 @@ async function loadState() {
 
 // Pictures are downloaded once. Raise the number when the drawings change.
 async function picture(name) {
-  const path = saved(`${name}-1.png`);
+  const path = saved(`2-${name}`);
   if (files.fileExists(path)) return files.readImage(path);
   try {
-    const image = await new Request(`${SITE}art/${name}.png`).loadImage();
+    const image = await new Request(`${SITE}art/${name}`).loadImage();
     files.writeImage(path, image);
     return image;
   } catch {
@@ -115,15 +116,21 @@ function pill(parent, words, size, color, background) {
   return node;
 }
 
-// The moon counts the days.
+// The moon counts the days. A pale ring around it makes it glow.
 function moon(parent, view, size) {
-  const disc = stack(parent, true);
+  const ring = size * 0.07;
+  const glow = stack(parent);
+  glow.backgroundColor = new Color("#fff0c9", 0.22);
+  glow.cornerRadius = (size / 2 + ring) * K;
+  glow.setPadding(ring * K, ring * K, ring * K, ring * K);
+  const disc = stack(glow, true);
   disc.size = new Size(size * K, size * K);
   disc.backgroundColor = MOON;
   disc.cornerRadius = (size / 2) * K;
+  const big = size > 90;
   disc.addSpacer();
   middle(disc, (row) => text(row, Math.abs(view.days).toLocaleString(), size * 0.31, INK, "heavy"));
-  middle(disc, (row) => text(row, view.days < 0 ? "days to go" : size > 90 ? "days together" : "days", size * 0.125, INK, "semibold"));
+  middle(disc, (row) => text(row, view.days < 0 ? "days to go" : big ? "days together" : "days", size * (big ? 0.115 : 0.17), INK, "semibold"));
   disc.addSpacer();
 }
 
@@ -136,7 +143,10 @@ function envelope(parent, view, width, image, label = true) {
 }
 
 // A fresh heart comes first, then the countdown.
-const news = (parent, view, size, otherwise = " ") => text(parent, view.heart || view.visit || otherwise, size, view.heart ? WHITE : GOLD);
+function news(parent, view, size) {
+  const words = view.heart || view.visit;
+  if (words) pill(parent, words, size, view.heart ? WHITE : GOLD, DUSK);
+}
 
 function heartButton(parent, size) {
   const run = URLScheme.forRunningScript();
@@ -144,47 +154,51 @@ function heartButton(parent, size) {
   button.url = `${run}${run.includes("?") ? "&" : "?"}action=heart`;
 }
 
-const miles = (view) => view.distance || "Add both cities";
+// Both small sizes: what hangs in the sky, and what hangs on the string.
+function sky(widget, view, mail, moonSize, envelopeWidth) {
+  middle(widget, (row) => (view.notes ? envelope(row, view, envelopeWidth, mail, false) : moon(row, view, moonSize)));
+  widget.addSpacer();
+}
+
+function onString(widget, view, words, size) {
+  middle(widget, (row) => (view.notes ? pill(row, noteWords(view), size, WHITE, LOVE) : pill(row, words, size, INK, CREAM)));
+}
 
 function smallWidget(widget, view, mail) {
-  widget.setPadding(8 * K, 6 * K, 4 * K, 6 * K);
-  middle(widget, (row) => (view.notes ? envelope(row, view, 80, mail, false) : moon(row, view, 72)));
-  widget.addSpacer();
-  middle(widget, (row) => (view.notes ? pill(row, noteWords(view), 12, WHITE, LOVE) : pill(row, view.short, 11, INK, CREAM)));
-  widget.addSpacer(28 * K);
-  middle(widget, (row) => news(row, view, 12));
+  widget.setPadding(7 * K, 6 * K, 5 * K, 6 * K);
+  sky(widget, view, mail, 62, 76);
+  onString(widget, view, view.short, 11);
+  widget.addSpacer(12 * K);
+  middle(widget, (row) => news(row, view, 11));
 }
 
 function mediumWidget(widget, view, mail) {
-  widget.setPadding(12 * K, 14 * K, 12 * K, 12 * K);
-  const row = widget.addStack();
-  const left = stack(row, true);
-  left.size = new Size(108 * K, 0);
-  middle(left, (line) => (view.notes ? envelope(line, view, 104, mail) : moon(line, view, 104)));
-  left.addSpacer();
-  middle(left, (line) => heartButton(line, 14));
-
-  const right = stack(row, true);
-  middle(right, (line) => news(line, view, 15, `You & ${view.name}`));
-  right.addSpacer(72 * K);
-  middle(right, (line) => pill(line, miles(view), 12, INK, CREAM));
-  right.addSpacer();
+  widget.setPadding(7 * K, 10 * K, 8 * K, 10 * K);
+  sky(widget, view, mail, 58, 74);
+  onString(widget, view, view.distance || "? miles", 12);
+  widget.addSpacer(9 * K);
+  const row = stack(widget);
+  news(row, view, 12);
+  row.addSpacer();
+  heartButton(row, 12);
 }
 
 function largeWidget(widget, view, mail) {
-  widget.setPadding(14 * K, 14 * K, 8 * K, 14 * K);
+  widget.setPadding(16 * K, 12 * K, 9 * K, 12 * K);
   middle(widget, (row) => {
-    moon(row, view, 112);
+    moon(row, view, view.notes ? 122 : 146);
     if (!view.notes) return;
-    row.addSpacer(24 * K);
-    envelope(row, view, 114, mail);
+    row.addSpacer(20 * K);
+    envelope(row, view, 126, mail);
   });
-  widget.addSpacer(4 * K);
+  widget.addSpacer(10 * K);
   middle(widget, (row) => news(row, view, 16));
   widget.addSpacer();
-  middle(widget, (row) => pill(row, miles(view), 15, INK, CREAM));
-  widget.addSpacer(62 * K);
-  middle(widget, (row) => heartButton(row, 16));
+  middle(widget, (row) => pill(row, view.distance || "Add both cities", 15, INK, CREAM));
+  widget.addSpacer(6 * K);
+  const row = stack(widget);
+  row.addSpacer();
+  heartButton(row, 15);
 }
 
 function lockScreenWidget(widget, view, family) {
@@ -216,9 +230,9 @@ async function makeWidget(state, family) {
   }
   const size = family === "small" || family === "medium" ? family : "large";
   widget.backgroundColor = NIGHT;
-  const scene = await picture(`widget-${size}`);
+  const scene = await picture(`widget-${size}.jpg`);
   if (scene) widget.backgroundImage = scene;
-  const mail = view.notes ? await picture("envelope") : null;
+  const mail = view.notes ? await picture("envelope.png") : null;
   ({ small: smallWidget, medium: mediumWidget, large: largeWidget })[size](widget, view, mail);
   return widget;
 }

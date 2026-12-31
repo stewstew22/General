@@ -266,9 +266,9 @@ $("write").addEventListener("submit", (event) => {
     const answer = await callApi(access, "send", { p_body: body });
     $("draft").blur();
     saved.set("draft", "");
-    const cat = await catAt(state.them.home);
+    const cat = catAt(state.them.home);
     await flyCard(cat.x, cat.y);
-    cat.arrive();
+    burst(cat.x, cat.y);
     $("draft").value = "";
     setView("idle");
     accept(answer);

@@ -12,7 +12,7 @@ let playwright;
 try { playwright = createRequire(import.meta.url)("playwright"); } catch { /* Not installed. */ }
 const skip = !hasDocker() ? "Docker is not running" : !playwright ? "Playwright is not installed" : false;
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
 const CITIES = {
   Austin: [{ name: "Austin", admin1: "Texas", country: "United States", country_code: "US", latitude: 30.26715, longitude: -97.74306 }],
   Lisbon: [{ name: "Lisbon", admin1: "Lisbon", country: "Portugal", country_code: "PT", latitude: 38.71667, longitude: -9.13333 }],

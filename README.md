@@ -65,4 +65,6 @@ npm test
 
 The database and two-phone tests also need Docker. They are skipped without it.
 
+The paintings were made with Higgsfield. If you replace one, raise the number in `picture()` in `docs/widget.js`, so widgets download it again.
+
 Fonts are [Fredoka](docs/fonts/LICENSE-fredoka) and [Caveat](docs/fonts/LICENSE-caveat), both under the SIL Open Font License.

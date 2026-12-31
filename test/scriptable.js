@@ -62,7 +62,7 @@ export async function runWidget({ family = null, query = {}, screen = { width: 4
   };
   const scope = {
     ListWidget, Request, Alert,
-    Color: class { constructor(hex) { this.hex = hex; } },
+    Color: class { constructor(hex, alpha = 1) { Object.assign(this, { hex, alpha }); } },
     Size: class { constructor(w, h) { Object.assign(this, { w, h }); } },
     Device: { screenSize: () => screen },
     Font: new Proxy({}, { get: (_, name) => (size) => ({ name, size }) }),
